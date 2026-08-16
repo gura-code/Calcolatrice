@@ -122,34 +122,35 @@
       width: 100%; 
       height: 100%; 
       flex-direction: column; 
-      padding: 20px; 
+      padding: 16px; 
       justify-content: space-between; 
       background-color: #ffffff; 
     }
 
     .calc-display {
       flex: 1;
+      max-height: 110px;
       background: #f7f7f7;
       border-radius: 20px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: flex-end;
-      padding: 20px;
-      margin-bottom: 20px;
+      padding: 15px;
+      margin-bottom: 12px;
       word-break: break-all;
       word-wrap: break-word;
       border: 2px solid #000000;
     }
 
     .calc-upper {
-      font-size: 1.2rem;
+      font-size: 1rem;
       color: #888888;
-      margin-bottom: 5px;
+      margin-bottom: 2px;
     }
 
     .calc-current {
-      font-size: 3rem;
+      font-size: 2.2rem;
       font-weight: 800;
       color: #000000;
     }
@@ -157,18 +158,18 @@
     .calc-keypad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      padding-bottom: 10px;
+      gap: 8px;
+      padding-bottom: 6px;
     }
 
     .calc-btn {
       background: #f2f2f2;
       border: 2px solid #000000;
-      border-radius: 16px;
-      font-size: 1.3rem;
+      border-radius: 14px;
+      font-size: 1.1rem;
       font-weight: 700;
       color: #000000;
-      padding: 20px 0;
+      padding: 14px 0;
       cursor: pointer;
       transition: background 0.2s, transform 0.1s;
     }
@@ -180,6 +181,11 @@
     .calc-btn.op {
       background: #000000;
       color: #ffffff;
+    }
+
+    .calc-btn.sci {
+      background: #e0e0e0;
+      font-size: 0.95rem;
     }
 
     .calc-btn.equals {
@@ -199,6 +205,7 @@
       .calc-current { color: #ffffff; }
       .calc-btn { background: #1c1c1e; color: #ffffff; border-color: #ffffff; }
       .calc-btn.op { background: #ffffff; color: #000000; }
+      .calc-btn.sci { background: #2c2c2e; color: #ffffff; }
       .calc-btn.equals { background: #555555; color: #ffffff; }
     }
   </style>
@@ -224,34 +231,40 @@
 
     <!-- UI PRINCIPALE (CALCOLATRICE) -->
     <div class="main-ui" id="main-ui">
-      <div style="font-weight:800; margin-top:10px; font-size: 1.4rem; text-align: center;">Pocket Calc</div>
-      
       <div class="calc-display">
         <div class="calc-upper" id="upperVal"></div>
         <div class="calc-current" id="currentVal">0</div>
       </div>
 
       <div class="calc-keypad">
-        <button class="calc-btn" onclick="clearCalc()">C</button>
-        <button class="calc-btn" onclick="appendOperator('/')">/</button>
-        <button class="calc-btn" onclick="appendOperator('*')">×</button>
-        <button class="calc-btn op" onclick="appendOperator('-')">-</button>
-        
+        <!-- Funzioni Scientifiche Avanzate -->
+        <button class="calc-btn sci" onclick="clearCalc()">C</button>
+        <button class="calc-btn sci" onclick="applySci('sqrt')">√</button>
+        <button class="calc-btn sci" onclick="applySci('pow')">x²</button>
+        <button class="calc-btn op" onclick="appendOperator('/')">/</button>
+
+        <button class="calc-btn sci" onclick="applySci('sin')">sin</button>
+        <button class="calc-btn sci" onclick="applySci('cos')">cos</button>
+        <button class="calc-btn sci" onclick="applySci('tan')">tan</button>
+        <button class="calc-btn op" onclick="appendOperator('*')">×</button>
+
+        <button class="calc-btn sci" onclick="applySci('log')">log</button>
         <button class="calc-btn" onclick="appendNumber('7')">7</button>
         <button class="calc-btn" onclick="appendNumber('8')">8</button>
         <button class="calc-btn" onclick="appendNumber('9')">9</button>
-        <button class="calc-btn op" onclick="appendOperator('+')">+</button>
         
+        <button class="calc-btn op" onclick="appendOperator('-')">-</button>
         <button class="calc-btn" onclick="appendNumber('4')">4</button>
         <button class="calc-btn" onclick="appendNumber('5')">5</button>
         <button class="calc-btn" onclick="appendNumber('6')">6</button>
-        <button class="calc-btn equals" onclick="calculate()">=</button>
-        
+
+        <button class="calc-btn op" onclick="appendOperator('+')">+</button>
         <button class="calc-btn" onclick="appendNumber('1')">1</button>
         <button class="calc-btn" onclick="appendNumber('2')">2</button>
         <button class="calc-btn" onclick="appendNumber('3')">3</button>
-        
-        <button class="calc-btn" onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+
+        <button class="calc-btn equals" onclick="calculate()">=</button>
+        <button class="calc-btn" onclick="appendNumber('0')">0</button>
         <button class="calc-btn" onclick="appendNumber('.')">.</button>
       </div>
     </div>
@@ -296,7 +309,7 @@
       document.getElementById('main-ui').style.display = 'flex'; 
     }
 
-    // Logica Calcolatrice
+    // Logica Calcolatrice Avanzata
     let currentInput = '0';
     let upperInput = '';
 
@@ -326,11 +339,27 @@
       updateDisplay();
     }
 
+    function applySci(func) {
+      let val = parseFloat(currentInput);
+      if (isNaN(val)) return;
+      let res = 0;
+      switch(func) {
+        case 'sqrt': res = Math.sqrt(val); break;
+        case 'pow': res = Math.pow(val, 2); break;
+        case 'sin': res = Math.sin(val * Math.PI / 180); break;
+        case 'cos': res = Math.cos(val * Math.PI / 180); break;
+        case 'tan': res = Math.tan(val * Math.PI / 180); break;
+        case 'log': res = Math.log10(val); break;
+      }
+      currentInput = String(parseFloat(res.toFixed(6)));
+      updateDisplay();
+    }
+
     function calculate() {
       try {
         let expression = upperInput + currentInput;
         let result = eval(expression.replace(/×/g, '*'));
-        currentInput = String(result);
+        currentInput = String(parseFloat(result.toFixed(6)));
         upperInput = '';
         updateDisplay();
       } catch (error) {
