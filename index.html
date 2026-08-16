@@ -129,28 +129,28 @@
 
     .calc-display {
       flex: 1;
-      max-height: 110px;
+      max-height: 100px;
       background: #f7f7f7;
       border-radius: 20px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: flex-end;
-      padding: 15px;
-      margin-bottom: 12px;
+      padding: 12px 15px;
+      margin-bottom: 10px;
       word-break: break-all;
       word-wrap: break-word;
       border: 2px solid #000000;
     }
 
     .calc-upper {
-      font-size: 1rem;
+      font-size: 0.9rem;
       color: #888888;
       margin-bottom: 2px;
     }
 
     .calc-current {
-      font-size: 2.2rem;
+      font-size: 2rem;
       font-weight: 800;
       color: #000000;
     }
@@ -159,17 +159,17 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
     }
 
     .calc-btn {
       background: #f2f2f2;
       border: 2px solid #000000;
       border-radius: 14px;
-      font-size: 1.1rem;
+      font-size: 1rem;
       font-weight: 700;
       color: #000000;
-      padding: 14px 0;
+      padding: 12px 0;
       cursor: pointer;
       transition: background 0.2s, transform 0.1s;
     }
@@ -185,7 +185,12 @@
 
     .calc-btn.sci {
       background: #e0e0e0;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+    }
+
+    .calc-btn.mode-btn {
+      background: #555555;
+      color: #ffffff;
     }
 
     .calc-btn.equals {
@@ -206,6 +211,7 @@
       .calc-btn { background: #1c1c1e; color: #ffffff; border-color: #ffffff; }
       .calc-btn.op { background: #ffffff; color: #000000; }
       .calc-btn.sci { background: #2c2c2e; color: #ffffff; }
+      .calc-btn.mode-btn { background: #777777; color: #ffffff; }
       .calc-btn.equals { background: #555555; color: #ffffff; }
     }
   </style>
@@ -236,36 +242,8 @@
         <div class="calc-current" id="currentVal">0</div>
       </div>
 
-      <div class="calc-keypad">
-        <!-- Funzioni Scientifiche Avanzate -->
-        <button class="calc-btn sci" onclick="clearCalc()">C</button>
-        <button class="calc-btn sci" onclick="applySci('sqrt')">√</button>
-        <button class="calc-btn sci" onclick="applySci('pow')">x²</button>
-        <button class="calc-btn op" onclick="appendOperator('/')">/</button>
-
-        <button class="calc-btn sci" onclick="applySci('sin')">sin</button>
-        <button class="calc-btn sci" onclick="applySci('cos')">cos</button>
-        <button class="calc-btn sci" onclick="applySci('tan')">tan</button>
-        <button class="calc-btn op" onclick="appendOperator('*')">×</button>
-
-        <button class="calc-btn sci" onclick="applySci('log')">log</button>
-        <button class="calc-btn" onclick="appendNumber('7')">7</button>
-        <button class="calc-btn" onclick="appendNumber('8')">8</button>
-        <button class="calc-btn" onclick="appendNumber('9')">9</button>
-        
-        <button class="calc-btn op" onclick="appendOperator('-')">-</button>
-        <button class="calc-btn" onclick="appendNumber('4')">4</button>
-        <button class="calc-btn" onclick="appendNumber('5')">5</button>
-        <button class="calc-btn" onclick="appendNumber('6')">6</button>
-
-        <button class="calc-btn op" onclick="appendOperator('+')">+</button>
-        <button class="calc-btn" onclick="appendNumber('1')">1</button>
-        <button class="calc-btn" onclick="appendNumber('2')">2</button>
-        <button class="calc-btn" onclick="appendNumber('3')">3</button>
-
-        <button class="calc-btn equals" onclick="calculate()">=</button>
-        <button class="calc-btn" onclick="appendNumber('0')">0</button>
-        <button class="calc-btn" onclick="appendNumber('.')">.</button>
+      <div class="calc-keypad" id="keypad">
+        <!-- I pulsanti vengono generati dinamicamente per gestire la modalità 2nd -->
       </div>
     </div>
 
@@ -309,65 +287,120 @@
       document.getElementById('main-ui').style.display = 'flex'; 
     }
 
-    // Logica Calcolatrice Avanzata
+    // Logica Calcolatrice con tasto 2nd per le funzioni scientifiche
+    let isSci = false;
     let currentInput = '0';
     let upperInput = '';
+
+    const baseBtns = [
+      { label: '2nd', type: 'mode-btn', action: 'toggleMode' },
+      { label: 'C', type: 'sci', action: 'clear' },
+      { label: 'DEL', type: 'sci', action: 'del' },
+      { label: '/', type: 'op', action: 'op', val: '/' },
+      
+      { label: '7', type: 'num', action: 'num', val: '7' },
+      { label: '8', type: 'num', action: 'num', val: '8' },
+      { label: '9', type: 'num', action: 'num', val: '9' },
+      { label: '×', type: 'op', action: 'op', val: '*' },
+      
+      { label: '4', type: 'num', action: 'num', val: '4' },
+      { label: '5', type: 'num', action: 'num', val: '5' },
+      { label: '6', type: 'num', action: 'num', val: '6' },
+      { label: '-', type: 'op', action: 'op', val: '-' },
+      
+      { label: '1', type: 'num', action: 'num', val: '1' },
+      { label: '2', type: 'num', action: 'num', val: '2' },
+      { label: '3', type: 'num', action: 'num', val: '3' },
+      { label: '+', type: 'op', action: 'op', val: '+' },
+      
+      { label: '0', type: 'num', action: 'num', val: '0' },
+      { label: '.', type: 'num', action: 'num', val: '.' },
+      { label: '=', type: 'equals', action: 'calc', val: '=', grid: 'span 2' }
+    ];
+
+    const sciAdditions = [
+      { label: '√', type: 'sci', action: 'sci', val: 'sqrt' },
+      { label: 'x²', type: 'sci', action: 'sci', val: 'pow' },
+      { label: 'sin', type: 'sci', action: 'sci', val: 'sin' },
+      { label: 'cos', type: 'sci', action: 'sci', val: 'cos' },
+      { label: 'tan', type: 'sci', action: 'sci', val: 'tan' },
+      { label: 'log', type: 'sci', action: 'sci', val: 'log' }
+    ];
 
     function updateDisplay() {
       document.getElementById('currentVal').innerText = currentInput;
       document.getElementById('upperVal').innerText = upperInput;
     }
 
-    function appendNumber(num) {
-      if (currentInput === '0' && num !== '.') {
-        currentInput = num;
-      } else {
-        currentInput += num;
+    function renderKeypad() {
+      const keypad = document.getElementById('keypad');
+      keypad.innerHTML = '';
+
+      let activeBtns = [...baseBtns];
+      if (isSci) {
+        // Inserisce le funzioni scientifiche subito dopo il tasto 2nd
+        sciAdditions.forEach((b, index) => {
+          activeBtns.splice(index + 1, 0, b);
+        });
       }
-      updateDisplay();
+
+      activeBtns.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = `calc-btn ${b.type}`;
+        btn.innerText = b.label;
+        if (b.grid) btn.style.gridColumn = b.grid;
+        btn.onclick = () => handleButton(b);
+        keypad.appendChild(btn);
+      });
     }
 
-    function appendOperator(op) {
-      upperInput += currentInput + ' ' + op + ' ';
-      currentInput = '0';
-      updateDisplay();
-    }
-
-    function clearCalc() {
-      currentInput = '0';
-      upperInput = '';
-      updateDisplay();
-    }
-
-    function applySci(func) {
-      let val = parseFloat(currentInput);
-      if (isNaN(val)) return;
-      let res = 0;
-      switch(func) {
-        case 'sqrt': res = Math.sqrt(val); break;
-        case 'pow': res = Math.pow(val, 2); break;
-        case 'sin': res = Math.sin(val * Math.PI / 180); break;
-        case 'cos': res = Math.cos(val * Math.PI / 180); break;
-        case 'tan': res = Math.tan(val * Math.PI / 180); break;
-        case 'log': res = Math.log10(val); break;
-      }
-      currentInput = String(parseFloat(res.toFixed(6)));
-      updateDisplay();
-    }
-
-    function calculate() {
-      try {
-        let expression = upperInput + currentInput;
-        let result = eval(expression.replace(/×/g, '*'));
-        currentInput = String(parseFloat(result.toFixed(6)));
+    function handleButton(b) {
+      if (b.action === 'toggleMode') {
+        isSci = !isSci;
+        renderKeypad();
+      } else if (b.action === 'num') {
+        if (currentInput === '0' && b.val !== '.') {
+          currentInput = b.val;
+        } else {
+          currentInput += b.val;
+        }
+      } else if (b.action === 'op') {
+        upperInput += currentInput + ' ' + b.label + ' ';
+        currentInput = '0';
+      } else if (b.action === 'clear') {
+        currentInput = '0';
         upperInput = '';
-        updateDisplay();
-      } catch (error) {
-        currentInput = 'Errore';
-        updateDisplay();
-        setTimeout(clearCalc, 1500);
+      } else if (b.action === 'del') {
+        currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+      } else if (b.action === 'sci') {
+        let val = parseFloat(currentInput);
+        if (isNaN(val)) return;
+        let res = 0;
+        switch(b.val) {
+          case 'sqrt': res = Math.sqrt(val); break;
+          case 'pow': res = Math.pow(val, 2); break;
+          case 'sin': res = Math.sin(val * Math.PI / 180); break;
+          case 'cos': res = Math.cos(val * Math.PI / 180); break;
+          case 'tan': res = Math.tan(val * Math.PI / 180); break;
+          case 'log': res = Math.log10(val); break;
+        }
+        currentInput = String(parseFloat(res.toFixed(6)));
+      } else if (b.action === 'calc') {
+        try {
+          let expression = upperInput + currentInput;
+          let result = eval(expression.replace(/×/g, '*'));
+          currentInput = String(parseFloat(result.toFixed(6)));
+          upperInput = '';
+        } catch (error) {
+          currentInput = 'Errore';
+          setTimeout(() => { currentInput = '0'; updateDisplay(); }, 1500);
+        }
       }
+      updateDisplay();
     }
+
+    // Avvia la tastiera iniziale
+    renderKeypad();
   </script>
 </body>
 </html>
