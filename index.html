@@ -1,239 +1,344 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pocket Calc</title>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-text-size-adjust: 100%;
-        }
-        html, body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background-color: #ffffff;
-            font-family: 'Quicksand', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .phone-wrapper {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            max-width: 500px;
-            max-height: 900px;
-            border-radius: 40px;
-            border: 8px solid #000000;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            background: #ffffff;
-        }
-        /* SPLASH SCREEN */
-        #splash {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #000000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            transition: opacity 0.5s ease;
-        }
-        #splash.fade-out {
-            opacity: 0;
-            pointer-events: none;
-        }
-        .logo-main {
-            font-size: 3.2rem;
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 50px;
-            text-align: center;
-            letter-spacing: -1px;
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-        }
-        .start-btn {
-            background: #ffffff;
-            color: #ffffff;
-            border: none;
-            padding: 18px 40px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
-            transition: transform 0.1s ease, background 0.2s;
-        }
-        .start-btn:active {
-            transform: scale(0.95);
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  
+  <title>Pocket Calc</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-text-size-adjust: 100%;
+    }
 
-        /* CALCOLATRICE (SECONDA PAGINA) */
-        #calculator {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            height: 100%;
-            background: #ffffff;
-            padding: 20px;
-        }
-        .calc-display {
-            flex: 1;
-            background: #f7f7f7;
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            align-items: flex-end;
-            padding: 20px;
-            margin-bottom: 20px;
-            word-break: break-all;
-            word-wrap: break-word;
-        }
-        .calc-upper {
-            font-size: 1.2rem;
-            color: #888888;
-            margin-bottom: 5px;
-        }
-        .calc-current {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #000000;
-        }
-        .calc-keypad {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            padding-bottom: 10px;
-        }
-        .calc-btn {
-            background: #f2f2f2;
-            border: none;
-            border-radius: 16px;
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #000000;
-            padding: 20px 0;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-        }
-        .calc-btn:active {
-            transform: scale(0.95);
-        }
-        .calc-btn.op {
-            background: #000000;
-            color: #ffffff;
-        }
-        .calc-btn.equals {
-            background: #333333;
-            color: #ffffff;
-            grid-column: span 2;
-        }
-    </style>
+    html, body { 
+      width: 100vw; 
+      height: 100dvh; 
+      overflow: hidden; 
+      background-color: #ffffff; 
+      color: #000000;
+      font-family: 'Quicksand', sans-serif; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+    }
+
+    .phone-wrapper { 
+      width: 100vw; 
+      height: 100dvh; 
+      background-color: #ffffff; 
+      position: relative; 
+      overflow: hidden; 
+      display: flex; 
+      flex-direction: column; 
+    }
+
+    @media (min-width: 500px) { 
+      .phone-wrapper { 
+        width: 380px; 
+        height: 780px; 
+        max-height: 92vh; 
+        border-radius: 40px; 
+        border: 8px solid #000000; 
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3); 
+      } 
+    }
+
+    /* SPLASH SCREEN */
+    #splash { 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      background-color: #ffffff; 
+      z-index: 100; 
+      display: flex; 
+      overflow: hidden;
+    }
+    
+    .bg-scrolling { 
+      display: flex; 
+      width: 100%; 
+      height: 100%; 
+      opacity: 0.85; 
+      pointer-events: none; 
+    }
+
+    .col { flex: 1; display: flex; flex-direction: column; }
+    
+    .up { animation: scrollUp 22s linear infinite; }
+    .down { animation: scrollDown 22s linear infinite; }
+    
+    @keyframes scrollUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+    @keyframes scrollDown { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+    .sticker { width: 75px; height: 75px; margin: 15px auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .sticker img { width: 100%; height: 100%; object-fit: contain; }
+
+    .content-overlay { 
+      position: absolute; 
+      top: 0; 
+      left: 0; 
+      width: 100%; 
+      height: 100%; 
+      display: flex; 
+      flex-direction: column; 
+      justify-content: center; 
+      align-items: center; 
+      z-index: 10; 
+      background: rgba(255, 255, 255, 0.75); 
+    }
+
+    .logo-main { 
+      font-size: 4.5rem; 
+      line-height: 0.88; 
+      font-weight: 800; 
+      color: #000000; 
+      margin-bottom: 50px; 
+      text-align: center;
+      letter-spacing: -3px;
+      text-shadow: 0 4px 15px rgba(255, 255, 255, 0.9), 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-start { 
+      background-color: #000000; 
+      color: #ffffff; 
+      border: none; 
+      padding: 15px 40px; 
+      border-radius: 30px; 
+      font-weight: 800; 
+      font-size: 1.2rem; 
+      cursor: pointer;
+    }
+
+    /* UI PRINCIPALE (CALCOLATRICE) */
+    .main-ui { 
+      display: none; 
+      width: 100%; 
+      height: 100%; 
+      flex-direction: column; 
+      padding: 20px; 
+      justify-content: space-between; 
+      background-color: #ffffff; 
+    }
+
+    .calc-display {
+      flex: 1;
+      background: #f7f7f7;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      padding: 20px;
+      margin-bottom: 20px;
+      word-break: break-all;
+      word-wrap: break-word;
+      border: 2px solid #000000;
+    }
+
+    .calc-upper {
+      font-size: 1.2rem;
+      color: #888888;
+      margin-bottom: 5px;
+    }
+
+    .calc-current {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .calc-keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .calc-btn {
+      background: #f2f2f2;
+      border: 2px solid #000000;
+      border-radius: 16px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #000000;
+      padding: 20px 0;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .calc-btn:active {
+      transform: scale(0.95);
+    }
+
+    .calc-btn.op {
+      background: #000000;
+      color: #ffffff;
+    }
+
+    .calc-btn.equals {
+      background: #333333;
+      color: #ffffff;
+      grid-column: span 2;
+    }
+
+    /* DARK/LIGHT MODE */
+    @media (prefers-color-scheme: dark) {
+      html, body, .phone-wrapper, #splash, .main-ui { background-color: #000000 !important; color: #ffffff !important; }
+      .content-overlay { background: rgba(0, 0, 0, 0.75) !important; }
+      .logo-main { color: #ffffff !important; }
+      .btn-start { background-color: #ffffff !important; color: #000000 !important; }
+      .sticker img { filter: invert(1); }
+      .calc-display { background: #1c1c1e; border-color: #ffffff; }
+      .calc-current { color: #ffffff; }
+      .calc-btn { background: #1c1c1e; color: #ffffff; border-color: #ffffff; }
+      .calc-btn.op { background: #ffffff; color: #000000; }
+      .calc-btn.equals { background: #555555; color: #ffffff; }
+    }
+  </style>
 </head>
-<body>
+<body class="light-mode-env">
 
-    <div class="phone-wrapper">
-        <!-- SPLASH SCREEN (PRIMA PAGINA) -->
-        <div id="splash">
-            <div class="logo-main">Pocket<br>Calc</div>
-            <button class="start-btn" id="startBtn">Start Creating</button>
+  <div class="phone-wrapper">
+    <!-- SPLASH SCREEN -->
+    <div id="splash">
+      <div class="bg-scrolling">
+        <div class="col up" id="col1"></div>
+        <div class="col down" id="col2"></div>
+        <div class="col up" id="col3"></div>
+      </div>
+      <div class="content-overlay">
+        <div class="logo-main">
+          <div>Pocket</div>
+          <div>Calc</div>
         </div>
-
-        <!-- CALCOLATRICE (SECONDA PAGINA) -->
-        <div id="calculator">
-            <div class="calc-display">
-                <div class="calc-upper" id="upperVal"></div>
-                <div class="calc-current" id="currentVal">0</div>
-            </div>
-            <div class="calc-keypad">
-                <button class="calc-btn" onclick="clearCalc()">C</button>
-                <button class="calc-btn" onclick="appendOperator('/')">/</button>
-                <button class="calc-btn" onclick="appendOperator('*')">×</button>
-                <button class="calc-btn op" onclick="appendOperator('-')">-</button>
-                
-                <button class="calc-btn" onclick="appendNumber('7')">7</button>
-                <button class="calc-btn" onclick="appendNumber('8')">8</button>
-                <button class="calc-btn" onclick="appendNumber('9')">9</button>
-                <button class="calc-btn op" onclick="appendOperator('+')">+</button>
-                
-                <button class="calc-btn" onclick="appendNumber('4')">4</button>
-                <button class="calc-btn" onclick="appendNumber('5')">5</button>
-                <button class="calc-btn" onclick="appendNumber('6')">6</button>
-                <button class="calc-btn equals" onclick="calculate()">=</button>
-                
-                <button class="calc-btn" onclick="appendNumber('1')">1</button>
-                <button class="calc-btn" onclick="appendNumber('2')">2</button>
-                <button class="calc-btn" onclick="appendNumber('3')">3</button>
-                
-                <button class="calc-btn" onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
-                <button class="calc-btn" onclick="appendNumber('.')">.</button>
-            </div>
-        </div>
+        <button class="btn-start" onclick="startApp()">Start Creating</button>
+      </div>
     </div>
 
-    <script>
-        // Transizione dalla prima alla seconda pagina
-        document.getElementById('startBtn').addEventListener('click', function() {
-            document.getElementById('splash').classList.add('fade-out');
-        });
+    <!-- UI PRINCIPALE (CALCOLATRICE) -->
+    <div class="main-ui" id="main-ui">
+      <div style="font-weight:800; margin-top:10px; font-size: 1.4rem; text-align: center;">Pocket Calc</div>
+      
+      <div class="calc-display">
+        <div class="calc-upper" id="upperVal"></div>
+        <div class="calc-current" id="currentVal">0</div>
+      </div>
 
-        // Logica della calcolatrice
-        let currentInput = '0';
-        let upperInput = '';
+      <div class="calc-keypad">
+        <button class="calc-btn" onclick="clearCalc()">C</button>
+        <button class="calc-btn" onclick="appendOperator('/')">/</button>
+        <button class="calc-btn" onclick="appendOperator('*')">×</button>
+        <button class="calc-btn op" onclick="appendOperator('-')">-</button>
+        
+        <button class="calc-btn" onclick="appendNumber('7')">7</button>
+        <button class="calc-btn" onclick="appendNumber('8')">8</button>
+        <button class="calc-btn" onclick="appendNumber('9')">9</button>
+        <button class="calc-btn op" onclick="appendOperator('+')">+</button>
+        
+        <button class="calc-btn" onclick="appendNumber('4')">4</button>
+        <button class="calc-btn" onclick="appendNumber('5')">5</button>
+        <button class="calc-btn" onclick="appendNumber('6')">6</button>
+        <button class="calc-btn equals" onclick="calculate()">=</button>
+        
+        <button class="calc-btn" onclick="appendNumber('1')">1</button>
+        <button class="calc-btn" onclick="appendNumber('2')">2</button>
+        <button class="calc-btn" onclick="appendNumber('3')">3</button>
+        
+        <button class="calc-btn" onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+        <button class="calc-btn" onclick="appendNumber('.')">.</button>
+      </div>
+    </div>
 
-        function updateDisplay() {
-            document.getElementById('currentVal').innerText = currentInput;
-            document.getElementById('upperVal').innerText = upperInput;
-        }
+  </div>
 
-        function appendNumber(num) {
-            if (currentInput === '0' && num !== '.') {
-                currentInput = num;
-            } else {
-                currentInput += num;
-            }
-            updateDisplay();
-        }
+  <script>
+    const images = [
+      "1000072971-removebg-preview.png", "1000072972-removebg-preview.png",
+      "1000072974-removebg-preview.png", "1000072977-removebg-preview.png",
+      "1000072978-removebg-preview.png", "1000072979-removebg-preview.png",
+      "1000072980-removebg-preview.png", "1000072981-removebg-preview.png",
+      "1000072982-removebg-preview.png", "1000072983-removebg-preview.png",
+      "1000072985-removebg-preview.png", "1000072986-removebg-preview.png",
+      "1000072987-removebg-preview.png", "1000072988-removebg-preview.png",
+      "1000072989-removebg-preview.png", "1000072990-removebg-preview.png"
+    ];
 
-        function appendOperator(op) {
-            upperInput += currentInput + ' ' + op + ' ';
-            currentInput = '0';
-            updateDisplay();
-        }
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
 
-        function clearCalc() {
-            currentInput = '0';
-            upperInput = '';
-            updateDisplay();
-        }
+    function renderColumn(colId) {
+      const colEl = document.getElementById(colId);
+      if(!colEl) return;
+      const shuffled = shuffleArray(images);
+      let htmlContent = '';
+      shuffled.forEach(imgName => { htmlContent += `<div class="sticker"><img src="${imgName}" alt="sticker"></div>`; });
+      shuffled.forEach(imgName => { htmlContent += `<div class="sticker"><img src="${imgName}" alt="sticker"></div>`; });
+      colEl.innerHTML = htmlContent;
+    }
 
-        function calculate() {
-            try {
-                let expression = upperInput + currentInput;
-                // Sostituisce i simboli visivi con quelli per il calcolo in JS
-                let result = eval(expression.replace(/×/g, '*'));
-                currentInput = String(result);
-                upperInput = '';
-                updateDisplay();
-            } catch (error) {
-                currentInput = 'Errore';
-                updateDisplay();
-                setTimeout(clearCalc, 1500);
-            }
-        }
-    </script>
+    renderColumn('col1'); renderColumn('col2'); renderColumn('col3');
+
+    function startApp() { 
+      document.getElementById('splash').style.display = 'none'; 
+      document.getElementById('main-ui').style.display = 'flex'; 
+    }
+
+    // Logica Calcolatrice
+    let currentInput = '0';
+    let upperInput = '';
+
+    function updateDisplay() {
+      document.getElementById('currentVal').innerText = currentInput;
+      document.getElementById('upperVal').innerText = upperInput;
+    }
+
+    function appendNumber(num) {
+      if (currentInput === '0' && num !== '.') {
+        currentInput = num;
+      } else {
+        currentInput += num;
+      }
+      updateDisplay();
+    }
+
+    function appendOperator(op) {
+      upperInput += currentInput + ' ' + op + ' ';
+      currentInput = '0';
+      updateDisplay();
+    }
+
+    function clearCalc() {
+      currentInput = '0';
+      upperInput = '';
+      updateDisplay();
+    }
+
+    function calculate() {
+      try {
+        let expression = upperInput + currentInput;
+        let result = eval(expression.replace(/×/g, '*'));
+        currentInput = String(result);
+        upperInput = '';
+        updateDisplay();
+      } catch (error) {
+        currentInput = 'Errore';
+        updateDisplay();
+        setTimeout(clearCalc, 1500);
+      }
+    }
+  </script>
 </body>
 </html>
